@@ -108,6 +108,20 @@ const whole = (v, max = 2e6) => { const t = v.replace(/,/g, ''); return t === ''
 const NUM = { inputMode: 'numeric', autocomplete: 'off' };
 
 // "cars" holds everything being tracked: cars, homes (type "home") and custom categories (type "other").
+// Buttons that move a tab right away, with the current order shown below them. "All" always stays first.
+function orderButtons(id) {
+  const order = el('p', { className: 'muted', role: 'status' }), at = list => list.findIndex(c => c.id === id);
+  const move = step => {
+    if (change(d => { const i = at(d.cars), j = i + step; if (d.cars[i] && d.cars[j]) [d.cars[i], d.cars[j]] = [d.cars[j], d.cars[i]]; })) show();
+  };
+  const left = button('← Move left', () => move(-1)), right = button('Move right →', () => move(1));
+  const show = () => {
+    const i = at(data.cars);
+    left.disabled = i === 0; right.disabled = i === data.cars.length - 1;
+    order.replaceChildren('Tab order: ', ...data.cars.flatMap((c, n) => [n ? ', ' : '', c.id === id ? el('b', { textContent: c.name }) : c.name]));
+  };
+  show(); return el('div', {}, el('h3', { textContent: 'Move this tab' }), el('div', { className: 'row' }, left, right), order);
+}
 function carForm(car, type = car?.type || 'car') {
   const miles = type === 'car', word = type === 'other' ? 'category' : type;
   form(`${car ? 'Edit' : 'Add a'} ${word}`, [
@@ -130,7 +144,7 @@ function carForm(car, type = car?.type || 'car') {
     pickCar(id); $('dialog').close();
   }, {
     intro: car || type === 'home' ? '' : miles ? 'The monthly miles are used to estimate when mileage-based service is due.' : 'It gets its own button at the top. You can then add any tasks you like to it.',
-    extra: car ? [el('div', { className: 'row' }, button(`Delete this ${word}`, () => {
+    extra: car ? [...(data.cars.length > 1 ? [orderButtons(car.id)] : []), el('div', { className: 'row' }, button(`Delete this ${word}`, () => {
       if (!confirm(`Delete ${car.name} and all of its records?`)) return;
       if (change(d => { d.cars = d.cars.filter(c => c.id !== car.id); d.items = d.items.filter(i => i.carId !== car.id); d.logs = d.logs.filter(l => l.carId !== car.id); })) { $('dialog').close(); pickCar('all'); }
     }, 'danger'))] : [],
