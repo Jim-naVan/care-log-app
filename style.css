@@ -9,7 +9,7 @@ button,a.button{font:inherit;min-height:44px;padding:8px 14px;border:1px solid v
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .primary{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important;font-weight:600}
 .danger{color:var(--bad)}.row{display:flex;gap:10px;margin-top:10px}.row>*{flex:1}
-.tabs{display:flex;align-items:flex-end;gap:10px;padding:0 0 14px}.tabs label{flex:1;min-width:0;margin:0}.tabs select{background-color:var(--surface);font-weight:600;text-overflow:ellipsis}.tabs .add{border-style:dashed;min-height:46px;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 12px}.tabs button{max-width:100%;overflow-wrap:anywhere}.tabs .add{border-style:dashed}
 .odo{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}.odo b{font-size:26px;font-weight:600}
 .muted{color:var(--muted);font-size:14px;margin:8px 0 0}.muted.top{margin:0 0 10px}.muted a{color:inherit}
 .item{display:flex;width:100%;justify-content:space-between;text-align:left;gap:10px;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0}

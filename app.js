@@ -129,7 +129,7 @@ function carForm(car, type = car?.type || 'car') {
     })) return 'That could not be saved.';
     pickCar(id); $('dialog').close();
   }, {
-    intro: car || type === 'home' ? '' : miles ? 'The monthly miles are used to estimate when mileage-based service is due.' : 'It’s added to the Category list at the top. You can then add any tasks you like to it.',
+    intro: car || type === 'home' ? '' : miles ? 'The monthly miles are used to estimate when mileage-based service is due.' : 'It gets its own button at the top. You can then add any tasks you like to it.',
     extra: car ? [el('div', { className: 'row' }, button(`Delete this ${word}`, () => {
       if (!confirm(`Delete ${car.name} and all of its records?`)) return;
       if (change(d => { d.cars = d.cars.filter(c => c.id !== car.id); d.items = d.items.filter(i => i.carId !== car.id); d.logs = d.logs.filter(l => l.carId !== car.id); })) { $('dialog').close(); pickCar('all'); }
@@ -149,7 +149,7 @@ function renameAll() {
   form(`Rename “${data.allName || 'All'}”`, [['name', 'Name', { value: data.allName || 'All', maxLength: 30 }]], v => {
     if (!change(d => { d.allName = v.name === 'All' ? '' : v.name; })) return 'That could not be saved.';
     $('dialog').close();
-  }, { intro: 'This is the choice that shows everything together. It’s always first in the Category list. Leave it blank to go back to “All”.' });
+  }, { intro: 'This is the button that shows everything together. Leave it blank to go back to “All”.' });
 }
 function mileageForm(car) {
   form('Update mileage', [['odo', 'Current mileage', { ...NUM, value: car.odo }]], v => {
@@ -304,19 +304,12 @@ function dailyAlert() {
 }
 $('alert').onclick = showAlert;
 
-// The category list is built once and only its options change, so it keeps its place while in use.
 const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
-const picker = el('select', { onchange: () => pickCar(picker.value) });
-$('cars').append(el('label', {}, 'Category', picker), button('+ Add', () => chooseNew(), 'add'));
 // Tasks that aren't set up yet. Choosing one opens it, then the list goes back to its first line.
 function taskPicker(items) {
   const list = el('select', { onchange: () => { const id = list.value; list.value = ''; if (id) openItem(id); } },
     el('option', { value: '', textContent: 'Choose a task…' }), ...items.map(i => el('option', { value: i.id, textContent: i.name })));
   return el('label', {}, 'Task', list);
-}
-function drawPicker(list, chosen) {
-  picker.replaceChildren(...[{ id: 'all', name: data.allName || 'All' }, ...list].map(x => el('option', { value: x.id, textContent: x.name })));
-  picker.value = chosen;
 }
 
 function draw() {
@@ -325,7 +318,8 @@ function draw() {
   $('alert').className = `alert-bar ${urgent.some(x => x.info.state === 'overdue') ? 'overdue' : 'soon'}`;
   $('alert').replaceChildren(el('span', { textContent: countText(urgent) }), el('span', { textContent: 'See list' }));
   const car = data.cars.find(c => c.id === carId) || null, today_ = today(); // null means the All view
-  drawPicker([...data.cars].sort(byName), car?.id || 'all');
+  const tab = (id, name, on) => { const b = button(name, () => pickCar(id), on ? 'primary' : ''); b.setAttribute('aria-pressed', on); return b; };
+  $('cars').replaceChildren(tab('all', data.allName || 'All', !car), ...data.cars.map(c => tab(c.id, c.name, c === car)), button('+ Add', chooseNew, 'add'));
   const owner = id => data.cars.find(c => c.id === id);
   const all = data.items.filter(i => !car || i.carId === car.id).map(item => ({ item, info: dueInfo(item, data.logs, owner(item.carId), today_) }));
   const rank = { overdue: 0, soon: 1, ok: 2 }, set = all.filter(x => x.info.state !== 'unset')
@@ -333,7 +327,7 @@ function draw() {
 
   if (!car) {
     $('car').replaceChildren(el('h1', { textContent: data.allName || 'Care Log' }),
-      el('p', { className: 'muted', textContent: !set.length ? 'Choose a category above to set up its tasks, or tap + Add for a car or your own category.' : urgent.length ? 'Everything you track, most urgent first.' : 'Nothing is due soon.' }),
+      el('p', { className: 'muted', textContent: !set.length ? 'Tap a name above to set up its tasks, or tap + Add for a car or your own category.' : urgent.length ? 'Everything you track, most urgent first.' : 'Nothing is due soon.' }),
       el('div', { className: 'row' }, button(`Rename “${data.allName || 'All'}”`, renameAll)));
   } else {
     $('car').replaceChildren(el('h1', { textContent: car.name }),
