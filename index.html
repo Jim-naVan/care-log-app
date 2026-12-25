@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Care Log</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Home &amp; Car">
+<meta name="theme-color" content="#f5f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0f0e" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <p id="problem" class="problem" role="alert" hidden></p>
+  <button type="button" id="alert" class="alert-bar" hidden></button>
+  <div id="cars" class="tabs"></div>
+  <section id="car" class="card"></section>
+  <section class="card"><h2>What’s due</h2><div id="due"></div></section>
+  <section class="card" id="unset-card"><h2>Not set up yet</h2><p class="muted top">Choose one to set it up or rename it.</p><div id="unset"></div><button id="add-item">Add your own task</button></section>
+  <section class="card"><h2>History</h2><div id="history"></div></section>
+  <section class="card"><h2>Backup</h2>
+    <p class="muted top">Your records and pictures are stored only on this device. Deleting the app deletes them, so save a backup now and then.</p>
+    <div class="row"><button id="backup">Save backup</button><button id="restore">Restore</button></div>
+    <div class="row"><button id="csv">Export history as CSV</button></div>
+    <input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden>
+  </section>
+  <p class="muted">Starting intervals are common estimates. Check your car’s manual or the product’s instructions for the right ones.</p>
+</main>
+<dialog id="dialog"></dialog>
+<dialog id="viewer" aria-label="Picture"><img id="viewer-img" alt=""><p id="viewer-text"></p><button type="button" id="viewer-close">Close</button></dialog>
+<script src="logic.js"></script>
+<script src="photos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
